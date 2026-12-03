@@ -1,0 +1,8 @@
+# Include only from dedicated LLAPI variants. Original core settings remain inherited.
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_protocol.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_report_cdc.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_report_snapshot.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_raw_bridge.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_keypad_source.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/llapi_keypad_target.sv]
+set_global_assignment -name SDC_FILE [file join $::quartus(qip_path) constraints.sdc]

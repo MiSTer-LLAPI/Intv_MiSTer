@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Preserve the complete104-bit report plus validity at both mailbox ends.
+# Full-report retention intentionally costs extra FFs for unused source fields.
+# Quartus Standard18.1 noprune documentation:
+# https://docs.altera.com/r/docs/683283/18.1/design-compilation-user-guide-quartus-prime-standard-edition/noprune-synthesis-attribute/preserve-fan-out-free-register-node
+foreach setting {
+    PHYSICAL_SYNTHESIS_REGISTER_RETIMING
+    PHYSICAL_SYNTHESIS_REGISTER_DUPLICATION
+    PHYSICAL_SYNTHESIS_ASYNCHRONOUS_SIGNAL_PIPELINING
+} {
+    set_instance_assignment -name $setting OFF -entity llapi_report_cdc -to {*}
+}
+set llapi_preserved {request acknowledge ack_meta ack_sync request_meta request_sync dst_valid}
+for {set bit 0} {$bit < 104} {incr bit} {
+    lappend llapi_preserved [format {holding[%d]} $bit]
+    lappend llapi_preserved [format {dst_data[%d]} $bit]
+}
+lappend llapi_preserved {holding[104]}
+foreach node $llapi_preserved {
+    set_instance_assignment -name PRESERVE_REGISTER ON -entity llapi_report_cdc -to $node
+    set_instance_assignment -name DONT_MERGE_REGISTER ON -entity llapi_report_cdc -to $node
+    set_instance_assignment -name PRESERVE_FANOUT_FREE_NODE ON -entity llapi_report_cdc -to $node
+}

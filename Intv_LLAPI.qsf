@@ -1,0 +1,6 @@
+# Dedicated experimental LLAPI variant. The ordinary Intv project is unchanged.
+source Intv.qsf
+set_global_assignment -name VERILOG_MACRO "INTELLIVISION_LLAPI=1"
+set_global_assignment -name QIP_FILE llapi/llapi.qip
+set_global_assignment -name SYSTEMVERILOG_FILE llapi/rtl/intv_llapi_inputs.sv
+source llapi/cdc_assignments.qsf

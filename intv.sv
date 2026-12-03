@@ -140,7 +140,9 @@ module emu
 //////////////////////////////////////////////////////////////////
 
 assign ADC_BUS  = 'Z;
+`ifndef INTELLIVISION_LLAPI
 assign USER_OUT = '1;
+`endif
 assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
 assign {SDRAM_DQ, SDRAM_A, SDRAM_BA, SDRAM_CLK, SDRAM_CKE, SDRAM_DQML, SDRAM_DQMH, SDRAM_nWE, SDRAM_nCAS, SDRAM_nRAS, SDRAM_nCS} = 'Z;
@@ -304,6 +306,32 @@ always @(posedge clk_sys) begin
 	poreset <= RESET | !pll_locked;
 end
 
+`ifdef INTELLIVISION_LLAPI
+// LLAPI owns USER_IO only in the dedicated variant. The physical report and
+// all axes cross together; the core's existing swap and ECS players stay native.
+wire [6:0] llapi_user_out;
+wire [1:0] llapi_report_valid;
+wire [103:0] llapi_report0, llapi_report1;
+wire [31:0] llapi_joystick_0, llapi_joystick_1;
+wire [15:0] llapi_analog_0, llapi_analog_1;
+llapi_raw_bridge llapi_bridge (
+    .clk_50m(CLK_50M), .clk_sys(clk_sys),
+    .reset_async(RESET | !pll_locked | buttons[1] | status[0]),
+    .osd_active(OSD_STATUS), .vblank(CORE_VBLANK),
+    .user_in(USER_IN), .user_out(llapi_user_out),
+    .report_valid(llapi_report_valid), .report0(llapi_report0), .report1(llapi_report1)
+);
+intv_llapi_inputs llapi_inputs (
+    .clk_sys(clk_sys), .report_valid(llapi_report_valid),
+    .report0(llapi_report0), .report1(llapi_report1),
+    .usb_joy0(joystick_0), .usb_joy1(joystick_1),
+    .usb_axes0(joystick_analog_0), .usb_axes1(joystick_analog_1),
+    .joy0(llapi_joystick_0), .joy1(llapi_joystick_1),
+    .axes0(llapi_analog_0), .axes1(llapi_analog_1), .active()
+);
+assign USER_OUT = llapi_user_out;
+`endif
+
 intv_core intv_core
 (
     .clksys(clk_sys),
@@ -344,12 +372,22 @@ intv_core intv_core
     .vga_de(CORE_DE),
     .vga_vb(CORE_VBLANK),
     .vga_hb(CORE_HBLANK),
+`ifdef INTELLIVISION_LLAPI
+    .joystick_0(llapi_joystick_0),
+    .joystick_1(llapi_joystick_1),
+`else
     .joystick_0(joystick_0),
     .joystick_1(joystick_1),
+`endif
     .joystick_2(joystick_2),
     .joystick_3(joystick_3),
+`ifdef INTELLIVISION_LLAPI
+    .joystick_analog_0(llapi_analog_0),
+    .joystick_analog_1(llapi_analog_1),
+`else
     .joystick_analog_0(joystick_analog_0),
     .joystick_analog_1(joystick_analog_1),
+`endif
     .joystick_analog_2(joystick_analog_2),
     .joystick_analog_3(joystick_analog_3),
     .ps2_key(ps2_key),
