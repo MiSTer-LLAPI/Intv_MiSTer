@@ -63,11 +63,16 @@ def main() -> int:
     if changed != expected_changed:
         raise RuntimeError(f"Unexpected changes to native core: {sorted(changed)}")
     actual_files = set(git("ls-files", "--cached", "--others", "--exclude-standard").decode().splitlines())
-    allowed_new = {"Intv_LLAPI.qsf", "Intv_LLAPI.qpf", ".github/workflows/llapi-controller-profiles.yml"}
+    allowed_new = {"Intv_LLAPI.qsf", "Intv_LLAPI.qpf", ".github/workflows/llapi-controller-profiles.yml",
+                   "sys/pll_q20.qip"}
     unexpected = [name for name in actual_files - base_files
                   if name not in allowed_new and not name.startswith("llapi/")]
     if unexpected:
         raise RuntimeError(f"Files outside the Intv LLAPI scope: {sorted(unexpected)}")
+    pll_forwarding = [line.strip() for line in (ROOT / "sys/pll_q20.qip").read_text().splitlines()
+                      if line.strip() and not line.lstrip().startswith("#")]
+    if pll_forwarding != ["source [file join $::quartus(qip_path) pll_q17.qip]"]:
+        raise RuntimeError("Quartus 20 must reuse the unchanged native PLL bundle")
     if sha((ROOT / "llapi/rtl/llapi_protocol.sv").read_bytes()) != DRIVER_SHA256:
         raise RuntimeError("Enhanced 1.2 driver bytes changed")
     original_menu = re.findall(rb"localparam CONF_STR = \{.*?\n\};", git("show", f"{BASE}:intv.sv"), re.S)
