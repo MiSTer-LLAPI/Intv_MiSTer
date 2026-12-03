@@ -72,13 +72,13 @@ namespace eval ::llapi_raw_cdc {
                 if {$bit > 104 || ($kind eq "dst_data" && $bit > 103)} {
                     fail "unexpected payload index: $fullname"
                 }
-            } elseif {![regexp {^(request|acknowledge|ack_meta|ack_sync|request_meta|request_sync|dst_valid|dst_update|previous_valid|invalid_pending|data_pending|latest_data\[[0-9]+\])$} $leaf]} {
+            } elseif {![regexp {^(request|acknowledge|ack_meta|ack_sync|request_meta|request_sync|dst_valid|dst_update|audit_parity|previous_valid|invalid_pending|data_pending|latest_data\[[0-9]+\])$} $leaf]} {
                 fail "unrecognized or duplicated mailbox register: $fullname"
             }
             dict set regs $key $fullname
         }
         foreach port {0 1} {
-            foreach leaf {request acknowledge ack_meta ack_sync request_meta request_sync dst_valid} {
+            foreach leaf {request acknowledge ack_meta ack_sync request_meta request_sync dst_valid audit_parity} {
                 reg $port $leaf
             }
             # Full104-bit raw report is retained by the explicit preserve/noprune contract.

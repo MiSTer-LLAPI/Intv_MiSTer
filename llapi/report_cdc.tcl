@@ -36,7 +36,7 @@ namespace eval ::llapi_gate {
     variable open_files {}
     variable source_hashes [dict create \
         llapi_protocol.sv e25b23648bab350b452ddf95bc0c02bc0d53407a7751d3ca95de125f6c5de88a \
-        llapi_report_cdc.sv 7067f4de3645addd18e2b3c0a8df3e11d3758e03248f3daef9948efd5d8f4596 \
+        llapi_report_cdc.sv 28a87a9892b9021c8a7ab6b7d22d14cbdf7eae368c9cde6db16b711fe2f2b425 \
         llapi_report_snapshot.sv d556601b2eff20350c49493d7b617c15f37adbe6f70365eb96f94db74fc57d7b \
         llapi_raw_bridge.sv ebc88dbf786ef93f4de4fb30444b30dd573fd9bd9dc91eeb1d815a6e3b35df3c \
         llapi_keypad_source.sv 351119db98defb0a4f1fe1c098a4a48328e7e875b1b5cb2808b1cd5f8016a7d9 \

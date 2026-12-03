@@ -146,6 +146,16 @@ pending until their actual results are recorded.
 
 ## Experimental build evidence
 
+The raw mailbox retains all 104 payload bits for the physical CDC audit, even
+when this target does not use a particular source field. Quartus 20 can omit
+fanout-free registers from its timing netlist despite preserving the physical
+registers with `noprune`. A preserved destination-clock parity observer consumes
+every captured payload bit, with self-feedback and an update enable. It does
+not feed the handshake or any gameplay output. The strict register inventory
+also requires this observer; the 210 data-path and four handshake bounds remain
+unchanged. This establishes observability for the real fitted check, not an
+automatic CDC pass.
+
 The workflow runs native-input, transport and gate regressions before compiling
 `Intv_LLAPI` in a pinned Quartus container. A local build uses:
 

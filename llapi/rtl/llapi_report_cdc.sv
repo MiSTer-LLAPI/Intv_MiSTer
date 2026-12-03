@@ -25,6 +25,12 @@ module llapi_report_cdc #(parameter integer WIDTH = 104) (
     reg invalid_pending;
     reg data_pending;
     reg [WIDTH-1:0] latest_data;
+    // TimeQuest omits registers with no fanout even when noprune keeps them
+    // physically. Consume the full captured report in a destination-clock
+    // observer so every preserved payload bit remains visible to the strict
+    // CDC inventory. Feedback keeps the observer itself in the timing graph.
+    // This state never feeds the mailbox handshake or any gameplay output.
+    (* preserve, noprune *) reg audit_parity;
     wire invalidate_now = previous_valid && !src_valid;
     wire data_now = src_valid && (src_update || !previous_valid);
 
@@ -63,6 +69,11 @@ module llapi_report_cdc #(parameter integer WIDTH = 104) (
                 end
             end
         end
+    end
+
+    always @(posedge dst_clk or posedge dst_reset) begin
+        if (dst_reset) audit_parity <= 1'b0;
+        else if (dst_update) audit_parity <= audit_parity ^ (^dst_data);
     end
 
     always @(posedge dst_clk or posedge dst_reset) begin

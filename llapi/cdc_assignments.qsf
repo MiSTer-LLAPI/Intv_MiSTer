@@ -14,7 +14,7 @@ foreach setting {
 } {
     set_instance_assignment -name $setting OFF -entity llapi_report_cdc -to {*}
 }
-set llapi_preserved {request acknowledge ack_meta ack_sync request_meta request_sync dst_valid}
+set llapi_preserved {request acknowledge ack_meta ack_sync request_meta request_sync dst_valid audit_parity}
 for {set bit 0} {$bit < 104} {incr bit} {
     lappend llapi_preserved [format {holding[%d]} $bit]
     lappend llapi_preserved [format {dst_data[%d]} $bit]
