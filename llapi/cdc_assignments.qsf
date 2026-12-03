@@ -3,6 +3,10 @@
 # Full-report retention intentionally costs extra FFs for unused source fields.
 # Quartus Standard18.1 noprune documentation:
 # https://docs.altera.com/r/docs/683283/18.1/design-compilation-user-guide-quartus-prime-standard-edition/noprune-synthesis-attribute/preserve-fan-out-free-register-node
+# Router duplication is a separate optimization from physical synthesis.
+# Keep one physical endpoint for every mailbox bit and handshake register.
+# See the Standard Edition guide: disabling synthesis netlist optimizations.
+set_instance_assignment -name ADV_NETLIST_OPT_ALLOWED NEVER_ALLOW -entity llapi_report_cdc -to {*}
 foreach setting {
     PHYSICAL_SYNTHESIS_REGISTER_RETIMING
     PHYSICAL_SYNTHESIS_REGISTER_DUPLICATION
